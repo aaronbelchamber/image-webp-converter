@@ -37,7 +37,7 @@ Part of a small family of free WordPress utilities — more at [tools.belchamber
 
 = 1.7.0 =
 * New: a second conversion mode, "Keep it and serve WebP alongside". The original JPG or PNG stays exactly where it is and a WebP is written next to it, offered to browsers that support it. No link ever changes, so nothing can break — page builders, translation plugins, sliders, hardcoded theme CSS, external links and search-engine caches all keep working untouched, and no reference scanning is involved at all. It uses more disk, since both files exist. That is the trade.
-* The existing behaviour is unchanged and remains the default. Nothing switches mode on its own; the new mode is opt-in from Settings > WebP Converter.
+* The existing behavior is unchanged and remains the default. Nothing switches mode on its own; the new mode is opt-in from Settings > WebP Converter.
 * Added `wp iwc sidecar` to build WebP versions for an existing Media Library in that mode. Nothing is replaced, moved or rewritten, so unlike the converter it needs no scan, no buckets and no review step.
 * Deleting an attachment now removes its WebP versions too, rather than leaving orphans behind.
 = 1.6.0 =
@@ -46,18 +46,18 @@ Part of a small family of free WordPress utilities — more at [tools.belchamber
 * Fixed: the settings screen reported "the PHP GD extension is not enabled — conversion is currently inactive" on any server whose GD lacks WebP, which since 1.5.0 has been wrong: those servers convert perfectly well through ImageMagick. It now reports which backend is actually in use.
 = 1.5.0 =
 * Added: an ImageMagick encoding backend. Hosts whose GD was built without WebP support — while ImageMagick handles it perfectly well — previously converted nothing at all and gave no indication why. Those installations now work. GD is still used wherever it can encode WebP, so nothing changes for the great majority of sites; the `iwc_webp_backend` filter can force either one.
-* The Imagick path mirrors the GD path's decisions rather than inventing its own: the same colourspace correction for CMYK, the same EXIF orientation baked into the pixels, the same quality floor for transparent images, and the same "keep whichever of lossy and lossless is smaller" comparison. It additionally preserves the ICC colour profile, which GD discards.
+* The Imagick path mirrors the GD path's decisions rather than inventing its own: the same colorspace correction for CMYK, the same EXIF orientation baked into the pixels, the same quality floor for transparent images, and the same "keep whichever of lossy and lossless is smaller" comparison. It additionally preserves the ICC color profile, which GD discards.
 * Fixed: the check that WordPress can read a WebP back — without which it cannot generate a single thumbnail size — was tied to the GD branch while the new backend was being added, so a host that failed it could still fall through to Imagick and produce an image with no responsive sizes. It is now a precondition on conversion regardless of which library encodes.
 = 1.4.1 =
-* Fixed: CMYK JPEG conversion never actually worked. The image is routed through Imagick to correct its colours, and ImageMagick returns a palette image whenever the picture has few enough distinct colours — which WEBP cannot encode at all. Any CMYK image with flat or limited colour (a logo, a print-ready graphic, a solid background) produced a zero-byte file and a failed conversion. It failed safely, leaving the original alone, but the feature did not work. Found by running the test suite in a container with Imagick installed, which is the only way this code path can be reached.
+* Fixed: CMYK JPEG conversion never actually worked. The image is routed through Imagick to correct its colors, and ImageMagick returns a palette image whenever the picture has few enough distinct colors — which WEBP cannot encode at all. Any CMYK image with flat or limited color (a logo, a print-ready graphic, a solid background) produced a zero-byte file and a failed conversion. It failed safely, leaving the original alone, but the feature did not work. Found by running the test suite in a container with Imagick installed, which is the only way this code path can be reached.
 = 1.4.0 =
 * Added: WP-CLI commands — `wp iwc scan`, `wp iwc convert` and `wp iwc status`. The browser bulk converter is limited by what an admin-ajax request can survive; on a large library this is the one that finishes. Supports `--dry-run`, `--bucket`, `--limit` and `--quality`, and shares the same lock as the browser path so the two can't collide.
 * Added: PNG conversions now try a lossless encode alongside the lossy one and keep whichever is smaller. Logos, icons, screenshots and flat graphics compress dramatically better lossless — often smaller than the source PNG. This also makes transparent images convertible at all: at the alpha quality floor many encoded larger than the PNG they'd replace and were rejected outright. Overridable with the `iwc_try_lossless` filter. Requires PHP 8.1; older versions encode lossy as before.
-* Added: the page-builder, competing-optimiser and custom-table plugin lists are now filterable (`iwc_page_builders`, `iwc_conflicting_optimizers`, `iwc_custom_table_plugins`), so a site can declare something these signatures don't recognise and have it treated with the same caution.
+* Added: the page-builder, competing-optimizer and custom-table plugin lists are now filterable (`iwc_page_builders`, `iwc_conflicting_optimizers`, `iwc_custom_table_plugins`), so a site can declare something these signatures don't recognize and have it treated with the same caution.
 = 1.3.1 =
 * Fixed: image URLs stored inside block attributes (a Cover block's background, for instance) have their slashes escaped by WordPress, so they were found by the reference scan but never actually rewritten.
 * Fixed: EXIF and IPTC data — caption, credit, copyright, camera and timestamp — was discarded on every converted upload, because conversion happens before WordPress reads it and WEBP cannot carry it. The original's metadata is now preserved through conversion, and existing metadata survives bulk conversion too.
-* Fixed: indexed PNGs storing transparency in a tRNS chunk (which is what GD produces for a transparent palette image) weren't recognised as transparent, so they skipped the alpha quality floor and encoded with fringing around the edges.
+* Fixed: indexed PNGs storing transparency in a tRNS chunk (which is what GD produces for a transparent palette image) weren't recognized as transparent, so they skipped the alpha quality floor and encoded with fringing around the edges.
 * Fixed: two browser tabs or two administrators running the bulk converter at once could both start converting the same image. Conversion batches now take a lock, and a run abandoned by a crashed request is reclaimed automatically.
 * Changed: the admin notice after moving files no longer takes its wording from the URL.
 = 1.3.0 =
@@ -65,10 +65,10 @@ Part of a small family of free WordPress utilities — more at [tools.belchamber
 * Fixed: every image's own attachment metadata was being counted as a reference to itself, which meant the bulk converter reported everything as "in use" and converted nothing at all on a real site.
 * Fixed: references written as JSON escape their slashes, so the search never matched page-builder data even once it was being looked at.
 * Fixed: posts referencing a thumbnail size were detected but never rewritten, then had that thumbnail moved anyway. All sizes are now rewritten, and an image whose references can't all be updated is reported and excluded from cleanup instead of being silently marked ready.
-* Fixed: the full-resolution original kept alongside large uploads (WordPress's -scaled behaviour) was never collected, leaving the biggest file on disk behind and under-reporting space saved.
+* Fixed: the full-resolution original kept alongside large uploads (WordPress's -scaled behavior) was never collected, leaving the biggest file on disk behind and under-reporting space saved.
 * Fixed: converting a .jpe or .jfif upload wrote WEBP data into a file that kept its original extension.
 * Added: conversions that would produce a larger file than the source are now discarded and the original kept — WEBP doesn't beat every image. Overridable with the `iwc_require_smaller_output` filter.
-* Added: detection for page builders, other image optimisers, and plugins that store image URLs in their own tables (TranslatePress, WPML, Slider Revolution, LayerSlider, MailPoet). When one of the latter is present, originals are always kept for review rather than moved automatically.
+* Added: detection for page builders, other image optimizers, and plugins that store image URLs in their own tables (TranslatePress, WPML, Slider Revolution, LayerSlider, MailPoet). When one of the latter is present, originals are always kept for review rather than moved automatically.
 * Changed: the Media Library scan now runs in pages instead of a single request, so it completes on large libraries instead of timing out.
 * Added: uninstall now removes the plugin's settings, log table and metadata. The holding folder of original images is deliberately left alone.
 * Added: the holding folder is no longer publicly readable on Apache/LiteSpeed.
@@ -122,8 +122,8 @@ of being moved automatically.
 The plugin shows a notice on its settings page and leaves uploads untouched until GD is available.
 
 = Why did some images not convert? =
-A conversion is only kept if the WEBP is actually smaller. WEBP does not beat every source — a well-optimised JPEG or a
-flat-colour PNG often re-encodes larger — and in those cases the original is kept as-is rather than made bigger.
+A conversion is only kept if the WEBP is actually smaller. WEBP does not beat every source — a well-optimized JPEG or a
+flat-color PNG often re-encodes larger — and in those cases the original is kept as-is rather than made bigger.
 
 = My host runs nginx. How do I protect the holding folder? =
 An .htaccess denying access is written automatically, which covers Apache and LiteSpeed. On nginx add:

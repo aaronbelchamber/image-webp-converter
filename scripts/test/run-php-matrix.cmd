@@ -8,8 +8,9 @@ REM it, CMYK JPEG handling when Imagick is absent, a lossless path needing
 REM PHP 8.1's IMG_WEBP_LOSSLESS, and a PHP 7.4 imagedestroy() call. Those are
 REM only exercised here.
 REM
-REM Requires wp-dev-playground installed and a container runtime running:
-REM   pip install -e D:\ab-code-projects\projects\wordpress\wp-dev-playground
+REM Requires wp-dev-playground installed and a container runtime running.
+REM From this plugin's folder, with a wp-dev-playground checkout next to it:
+REM   pip install -e ..\wp-dev-playground
 REM   wpp doctor
 REM ---------------------------------------------------------------------------
 setlocal
@@ -19,7 +20,8 @@ where wpp >nul 2>nul
 if errorlevel 1 (
   echo.
   echo   wpp not found on PATH.
-  echo   Install it:  pip install -e D:\ab-code-projects\projects\wordpress\wp-dev-playground
+  echo   Install it from this plugin's folder, with a wp-dev-playground checkout next to it:
+  echo     pip install -e ..\wp-dev-playground
   echo.
   exit /b 1
 )

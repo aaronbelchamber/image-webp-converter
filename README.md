@@ -11,7 +11,7 @@ Automatically converts newly uploaded JPG/JPEG/PNG images to WEBP format on the 
 - Converts JPG, JPEG, and PNG uploads to WEBP automatically as they come in.
 - Preserves transparency for PNG images — and never drops below quality 80 for transparent images specifically, to avoid jagged compression artifacts on hard alpha edges.
 - Corrects EXIF orientation before converting, so photos don't end up sideways.
-- Skips CMYK JPEGs and hosts that can't decode WebP back, rather than risk a broken or corrupted result.
+- Converts CMYK JPEGs to RGB through ImageMagick (Imagick) when it is installed, and skips them when it is not; skips hosts that can't decode WebP back entirely, rather than risk a broken or corrupted result.
 - **Convert Existing Images**: safely bulk-convert your current Media Library. Images not yet used anywhere convert immediately; images already in a post's content are converted with their references updated automatically, originals kept for your review; anything referenced from a page builder or widget is left untouched and reported, not guessed at.
 - Cleanup Review screen to move reviewed originals to a holding folder (not deleted) once you're confident.
 - Adjustable quality and an on/off toggle from the WordPress admin (Settings > WebP Converter).
@@ -28,7 +28,8 @@ Quality (0–100) and the automatic-conversion toggle are set at **Settings > We
 
 ## Requirements
 - PHP 7.4+
-- GD extension enabled in your PHP configuration.
+- The GD extension or ImageMagick (the Imagick extension). GD is preferred where it can encode WebP; ImageMagick is used automatically where it cannot.
+- ImageMagick is also what converts CMYK JPEGs; without it they are skipped.
 
 ## Support
 Open an issue on this plugin's repository, or contact the developer via [belchamber.us](https://belchamber.us).
@@ -58,5 +59,5 @@ a lossless path needing PHP 8.1's `IMG_WEBP_LOSSLESS`, and a PHP 7.4
 scripts\test\run-php-matrix.cmd
 ```
 
-Needs `pip install -e D:\ab-code-projects\projects\wordpress\wp-dev-playground` and a
+Needs wp-dev-playground installed (`pip install -e ..\wp-dev-playground` from a checkout next to this one) and a
 container runtime (`wpp doctor`). All seven variants pass as of 2026-08-27.

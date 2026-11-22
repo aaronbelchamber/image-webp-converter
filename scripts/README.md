@@ -7,10 +7,11 @@
 ## Notes
 
 `run-php-matrix.cmd` needs [wp-dev-playground](../../wp-dev-playground) installed
-and a container runtime running:
+and a container runtime running. From this plugin's folder, with a checkout of the
+wp-dev-playground repo next to this one:
 
 ```
-pip install -e D:\ab-code-projects\projects\wordpress\wp-dev-playground
+pip install -e ..\wp-dev-playground
 wpp doctor
 ```
 
