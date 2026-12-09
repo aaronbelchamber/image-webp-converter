@@ -1,6 +1,6 @@
 # Image WebP Converter
 
-> Built by [Aaron Belchamber](https://belchamber.us) — Business Growth & Cloud Systems Architect
+> Built by [Aaron Belchamber](https://belchamber.us) — growth IC: business growth, tech and AI
 > A standalone, zero-config WordPress plugin — no dependency on any other project.
 > More: [Brandager.com](https://brandager.com) · [Belchamber.us](https://belchamber.us) · [Tools.Belchamber.us](https://tools.belchamber.us)
 
