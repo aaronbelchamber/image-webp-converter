@@ -48,6 +48,8 @@ Changes are made in the private repository first.
 
 ## Testing against hostile PHP environments
 
+Tests run locally, not in GitHub Actions: this repository has no CI workflow.
+
 This plugin has four branches no single workstation can reach: a GD build that
 encodes WebP but cannot decode it, CMYK JPEG handling when Imagick is absent,
 a lossless path needing PHP 8.1's `IMG_WEBP_LOSSLESS`, and a PHP 7.4
