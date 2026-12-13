@@ -4,7 +4,7 @@ Tags: images, webp, performance, optimization, media
 Requires at least: 5.6
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,6 +35,10 @@ Part of a small family of free WordPress utilities — more at [tools.belchamber
 
 == Changelog ==
 
+
+= 1.7.1 =
+* New: in "Replace it" mode, a 404 for an image's old .jpg or .png address is redirected to the WebP that replaced it, so a link the converter could not rewrite (a CDN cache, an external link, hardcoded theme CSS) still finds the image. Off by default; switch it on under Settings > WebP Converter. A 404 with no match is listed there instead of disappearing.
+* Harden sidecar picture parsing, query string handling, Windows path normalization, and redirect map lookups.
 = 1.7.0 =
 * New: a second conversion mode, "Keep it and serve WebP alongside". The original JPG or PNG stays exactly where it is and a WebP is written next to it, offered to browsers that support it. No link ever changes, so nothing can break — page builders, translation plugins, sliders, hardcoded theme CSS, external links and search-engine caches all keep working untouched, and no reference scanning is involved at all. It uses more disk, since both files exist. That is the trade.
 * The existing behavior is unchanged and remains the default. Nothing switches mode on its own; the new mode is opt-in from Settings > WebP Converter.
@@ -94,6 +98,19 @@ Part of a small family of free WordPress utilities — more at [tools.belchamber
 
 = Which mode should I use? =
 "Replace" gives the smallest result and is the default. Choose "keep it and serve WebP alongside" if your site uses a page builder, a translation plugin, a slider, or anything else that stores image URLs where a database search cannot reach them — in that mode nothing has to be found or rewritten, so nothing can be missed.
+
+= In sidecar mode, can I serve WebP without the <picture> markup? =
+Sidecar mode already offers WebP through a `<picture>` tag with no server configuration needed, and that keeps working everywhere. If your host lets you edit server config, a rewrite on the `Accept` header is more efficient — no markup change, and it also covers CSS backgrounds, which `<picture>` can't reach. Sidecars are named by appending `.webp` (`photo.jpg` -> `photo.jpg.webp`), so a rule just has to check that file exists:
+
+**Apache** (add to `.htaccess`, above WordPress's own rewrite block):
+`RewriteCond %{HTTP_ACCEPT} image/webp`
+`RewriteCond %{REQUEST_FILENAME}.webp -f`
+`RewriteRule ^(.+)\.(jpe?g|png)$ $1.$2.webp [T=image/webp,E=accept:1]`
+
+**nginx** (inside your `server` block):
+`location ~* \.(jpe?g|png)$ { add_header Vary Accept; set $webp_suffix ""; if ($http_accept ~* "webp") { set $webp_suffix ".webp"; } try_files $uri$webp_suffix $uri =404; }`
+
+Both are optional — leave sidecar mode's `<picture>` fallback in place either way, in case a CDN or caching layer in front of your site strips the rewrite's effect for some requests.
 
 = Does this touch my existing media library? =
 Only when you ask it to. New uploads are converted automatically; your existing library is left alone until you run

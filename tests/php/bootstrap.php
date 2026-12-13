@@ -23,6 +23,7 @@ define('IWC_VERSION', 'test');
 define('IWC_OPTION_QUALITY', 'iwc_quality');
 define('IWC_OPTION_ENABLED', 'iwc_enabled');
 define('IWC_OPTION_MODE', 'iwc_mode');
+define('IWC_OPTION_REDIRECT_MAP', 'iwc_redirect_map');
 
 // wpdb::get_results()'s $output_type constants.
 if (!defined('OBJECT')) {
@@ -164,6 +165,7 @@ require_once dirname(__DIR__, 2) . '/src/class-iwc-sidecar.php';
 require_once dirname(__DIR__, 2) . '/src/class-iwc-lock.php';
 require_once dirname(__DIR__, 2) . '/src/class-iwc-logger.php';
 require_once dirname(__DIR__, 2) . '/src/class-iwc-bulk-converter.php';
+require_once dirname(__DIR__, 2) . '/src/class-iwc-redirect.php';
 require_once dirname(__DIR__, 2) . '/src/class-iwc-admin.php';
 
 // WP-CLI isn't loadable in a plain PHPUnit run, so the command class is given

@@ -41,7 +41,7 @@ the operator's verification standing file, under "Continuous integration".
   - `wp iwc sidecar` (1.7.0+) — writes WebP alongside originals, untouched;
     no scan/buckets/review needed.
 - WP-CLI and browser bulk-converter share one lock — no collisions.
-- Stable tag: 1.7.0 — see `readme.txt` for the full changelog.
+- Stable tag: 1.7.1 — see `readme.txt` for the full changelog.
 
 ## Testing against hostile PHP environments
 

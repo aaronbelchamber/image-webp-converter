@@ -63,6 +63,13 @@ class IWC_Admin {
                     : IWC_Sidecar::MODE_REPLACE;
             },
         ]);
+        register_setting('iwc_settings', IWC_OPTION_REDIRECT_MAP, [
+            'type' => 'boolean',
+            'default' => false,
+            'sanitize_callback' => function ($value) {
+                return !empty($value);
+            },
+        ]);
     }
 
     public static function enqueue_assets(string $hook): void {
@@ -203,6 +210,7 @@ class IWC_Admin {
         $quality = (int) get_option(IWC_OPTION_QUALITY, 82);
         $enabled = (bool) get_option(IWC_OPTION_ENABLED, true);
         $mode = IWC_Sidecar::mode();
+        $redirect_map = (bool) get_option(IWC_OPTION_REDIRECT_MAP, false);
         $backend = iwc_webp_backend();
         ?>
         <?php if ($backend === '') : ?>
@@ -253,6 +261,16 @@ class IWC_Admin {
                     </td>
                 </tr>
                 <tr>
+                    <th scope="row"><?php echo esc_html__('Redirect old URLs that would 404', 'image-webp-converter'); ?></th>
+                    <td>
+                        <label>
+                            <input type="checkbox" name="<?php echo esc_attr(IWC_OPTION_REDIRECT_MAP); ?>" value="1" <?php checked($redirect_map); ?> />
+                            <?php echo esc_html__('When "Replace it" has moved a file, redirect a 404 for its old URL to the WebP that replaced it', 'image-webp-converter'); ?>
+                        </label>
+                        <p class="description"><?php echo esc_html__('Only applies in "Replace it" mode — sidecar mode never changes a URL, so there is nothing to redirect. Covers references the bulk converter could not find and rewrite itself: CDN caches, external links, hardcoded theme CSS. A 404 with no match is logged below instead of disappearing silently.', 'image-webp-converter'); ?></p>
+                    </td>
+                </tr>
+                <tr>
                     <th scope="row"><label for="iwc_quality"><?php echo esc_html__('WEBP Quality', 'image-webp-converter'); ?></label></th>
                     <td>
                         <input type="number" min="0" max="100" step="1" id="iwc_quality" name="<?php echo esc_attr(IWC_OPTION_QUALITY); ?>" value="<?php echo esc_attr($quality); ?>" class="small-text" />
@@ -262,6 +280,37 @@ class IWC_Admin {
             </table>
             <?php submit_button(); ?>
         </form>
+        <?php if ($redirect_map) : ?>
+            <?php self::render_redirect_misses(); ?>
+        <?php endif; ?>
+        <?php
+    }
+
+    /** Recent 404s the redirect map couldn't match to a converted file. */
+    private static function render_redirect_misses(): void {
+        $misses = IWC_Logger::get_redirect_misses(20);
+        if (empty($misses)) {
+            return;
+        }
+        ?>
+        <h2><?php echo esc_html__('Unresolved image 404s', 'image-webp-converter'); ?></h2>
+        <p class="description"><?php echo esc_html__('Requests for an old image URL that matched no conversion log entry — most recent first.', 'image-webp-converter'); ?></p>
+        <table class="widefat striped" style="max-width:800px;">
+            <thead>
+                <tr>
+                    <th><?php echo esc_html__('URL', 'image-webp-converter'); ?></th>
+                    <th><?php echo esc_html__('When', 'image-webp-converter'); ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($misses as $miss) : ?>
+                    <tr>
+                        <td><code><?php echo esc_html($miss['url'] ?? ''); ?></code></td>
+                        <td><?php echo esc_html(isset($miss['time']) ? human_time_diff((int) $miss['time']) . ' ' . __('ago', 'image-webp-converter') : ''); ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
         <?php
     }
 

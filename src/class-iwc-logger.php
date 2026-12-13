@@ -98,6 +98,30 @@ class IWC_Logger {
         return $wpdb->get_results($wpdb->prepare("SELECT * FROM $table WHERE id IN ($placeholders)", $ids));
     }
 
+    /** Most misses kept — a rolling window, not a permanent audit log. */
+    const REDIRECT_MISS_OPTION = 'iwc_redirect_misses';
+    const REDIRECT_MISS_LIMIT = 100;
+
+    /**
+     * Record a 404 for an old image URL that IWC_Redirect could not match to
+     * a conversion log row. Kept in an option rather than a table: this is a
+     * capped rolling window for visibility, not data anything replays.
+     */
+    public static function log_miss(string $url): void {
+        $misses = get_option(self::REDIRECT_MISS_OPTION, []);
+        if (!is_array($misses)) {
+            $misses = [];
+        }
+        array_unshift($misses, ['url' => $url, 'time' => time()]);
+        update_option(self::REDIRECT_MISS_OPTION, array_slice($misses, 0, self::REDIRECT_MISS_LIMIT), false);
+    }
+
+    /** Most recent unresolved redirect misses, newest first. */
+    public static function get_redirect_misses(int $limit = self::REDIRECT_MISS_LIMIT): array {
+        $misses = get_option(self::REDIRECT_MISS_OPTION, []);
+        return is_array($misses) ? array_slice($misses, 0, max(1, $limit)) : [];
+    }
+
     public static function get_summary_counts(): array {
         global $wpdb;
         $table = self::table();

@@ -69,4 +69,22 @@ final class HoldingFolderTest extends BulkConverterTestCase {
         $this->assertFileExists($this->uploadsBasedir . '/iwc-trash/2024/05/photo.jpg');
         $this->assertFileDoesNotExist($this->uploadsBasedir . '/iwc-trash/2024/05/photo-150x150.jpg');
     }
+
+    public function test_holding_folder_handles_windows_backslashes_and_mixed_separators(): void {
+        $windowsBasedir = str_replace('/', '\\', $this->uploadsBasedir);
+        \Brain\Monkey\Functions\when('wp_get_upload_dir')->justReturn([
+            'basedir' => $windowsBasedir,
+            'baseurl' => 'https://example.test/wp-content/uploads',
+        ]);
+
+        $id = $this->seedRealAttachment('2024/05/winphoto.jpg');
+        // Simulate attached_file returned with forward slashes while basedir has backslashes
+        $this->attachedFiles[$id] = $this->uploadsBasedir . '/2024/05/winphoto.jpg';
+
+        $result = \IWC_Bulk_Converter::convert_attachment($id, 'unreferenced', 80);
+
+        $this->assertSame('trashed', $result['status']);
+        $this->assertFileDoesNotExist($this->uploadsBasedir . '/2024/05/winphoto.jpg');
+        $this->assertFileExists($this->uploadsBasedir . '/iwc-trash/2024/05/winphoto.jpg');
+    }
 }

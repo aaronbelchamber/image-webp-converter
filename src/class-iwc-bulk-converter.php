@@ -651,7 +651,11 @@ class IWC_Bulk_Converter {
      */
     private static function move_files_to_holding_folder(array $files): string {
         $upload_dir = wp_get_upload_dir();
-        $holding_root = trailingslashit($upload_dir['basedir']) . 'iwc-trash';
+        $basedir = wp_normalize_path($upload_dir['basedir'] ?? '');
+        if ($basedir === '') {
+            return '';
+        }
+        $holding_root = trailingslashit($basedir) . 'iwc-trash';
 
         if (!file_exists(trailingslashit($holding_root) . 'index.php')) {
             wp_mkdir_p($holding_root);
@@ -676,7 +680,12 @@ class IWC_Bulk_Converter {
             if (!file_exists($file)) {
                 continue;
             }
-            $relative = ltrim(str_replace($upload_dir['basedir'], '', $file), '/\\');
+            $normalized_file = wp_normalize_path($file);
+            if (strpos($normalized_file, trailingslashit($basedir)) === 0) {
+                $relative = ltrim(substr($normalized_file, strlen($basedir)), '/\\');
+            } else {
+                $relative = basename($normalized_file);
+            }
             $destination = trailingslashit($holding_root) . $relative;
             $destination_dir = dirname($destination);
             wp_mkdir_p($destination_dir);

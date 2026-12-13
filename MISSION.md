@@ -62,8 +62,7 @@ plugin. Active development happens in `belchamber-plugins-private`, a private
 monorepo with its own `image-webp-converter/` subdirectory that is the real
 dev source. This repo is a hand-synced copy, not a git mirror: it has its own
 root commit, and changes reach it when that repo's `publish-plugin.ps1` is run
-by hand. The two currently differ: this copy is 1.7.0, the private copy is
-1.7.1 and also holds `src/class-iwc-redirect.php`, which this copy lacks.
+by hand. Both are at 1.7.1 as of 12/13/2026.
 
 Changes should generally originate in `belchamber-plugins-private`, not be
 made independently here -- editing this repo directly risks drift between the

@@ -60,14 +60,29 @@ class IWC_Sidecar {
         return self::mode() === self::MODE_SIDECAR && (bool) get_option(IWC_OPTION_ENABLED, true);
     }
 
-    /** photo.jpg -> photo.jpg.webp, for a path or a URL alike. */
+    /** photo.jpg -> photo.jpg.webp, for a path or a URL alike (preserving query strings/fragments). */
     public static function sidecar_for(string $path_or_url): string {
-        return $path_or_url . '.webp';
+        $parts = explode('?', $path_or_url, 2);
+        $path = $parts[0];
+        $query = isset($parts[1]) ? '?' . $parts[1] : '';
+
+        $frag_parts = explode('#', $path, 2);
+        $clean_path = $frag_parts[0];
+        $frag = isset($frag_parts[1]) ? '#' . $frag_parts[1] : '';
+
+        if ($query !== '' && strpos($query, '#') !== false) {
+            $q_parts = explode('#', $query, 2);
+            $query = $q_parts[0];
+            $frag = '#' . $q_parts[1];
+        }
+
+        return $clean_path . '.webp' . $query . $frag;
     }
 
     /** Whether a path looks like something this plugin would convert. */
     private static function is_convertible(string $path): bool {
-        return (bool) preg_match('/\.(jpe?g|png)$/i', $path);
+        $clean = preg_replace('/[?#].*$/', '', $path);
+        return (bool) preg_match('/\.(jpe?g|png)$/i', $clean);
     }
 
     /**
@@ -191,15 +206,15 @@ class IWC_Sidecar {
             return $html;
         }
 
-        return preg_replace_callback('/<img\s[^>]*>/i', static function ($match) use ($html) {
-            $img = $match[0];
-
-            // Leave anything already inside a <picture> alone — wrapping it
-            // again would produce invalid markup and override an author's
-            // deliberate art direction.
-            if (self::is_inside_picture($html, $img)) {
-                return $img;
+        return preg_replace_callback('/(<picture(?:\s[^>]*)?>[\s\S]*?<\/picture>)|(<img\s[^>]*>)/i', static function ($match) {
+            if (!empty($match[1])) {
+                // Leave anything already inside a <picture> alone — wrapping it
+                // again would produce invalid markup and override an author's
+                // deliberate art direction.
+                return $match[1];
             }
+
+            $img = $match[2];
 
             $src = self::attribute($img, 'src');
             if ($src === '' || !self::is_convertible($src)) {
@@ -279,8 +294,9 @@ class IWC_Sidecar {
             return preg_replace('#^https?://#i', '//', $value);
         };
 
+        $clean_url = preg_replace('/[?#].*$/', '', $url);
         $needle = trailingslashit($strip($baseurl));
-        $candidate = $strip($url);
+        $candidate = $strip($clean_url);
 
         if (strpos($candidate, $needle) !== 0) {
             return '';
@@ -295,20 +311,5 @@ class IWC_Sidecar {
             return $m[2];
         }
         return '';
-    }
-
-    /** Whether this exact img tag already sits inside a <picture> element. */
-    private static function is_inside_picture(string $html, string $img): bool {
-        $position = strpos($html, $img);
-        if ($position === false) {
-            return false;
-        }
-        $before = substr($html, 0, $position);
-        $open = strripos($before, '<picture');
-        if ($open === false) {
-            return false;
-        }
-        $close = strripos($before, '</picture>');
-        return $close === false || $close < $open;
     }
 }

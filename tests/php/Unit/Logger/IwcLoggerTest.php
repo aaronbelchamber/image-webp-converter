@@ -2,6 +2,7 @@
 
 namespace IWC\Tests\Unit\Logger;
 
+use Brain\Monkey\Functions;
 use IWC\Tests\Unit\WpdbTestCase;
 
 /**
@@ -85,6 +86,28 @@ final class IwcLoggerTest extends WpdbTestCase {
         $this->assertSame(1800, $summary['trashed']['bytes_saved']); // (1000-400)+(2000-800)
         $this->assertSame(1, $summary['pending_cleanup']['total']);
         $this->assertSame(0, $summary['pending_cleanup']['bytes_saved']);
+    }
+
+    public function test_log_miss_keeps_only_the_most_recent_window(): void {
+        $store = [];
+        Functions\when('get_option')->alias(function ($name, $default = false) use (&$store) {
+            return $store[$name] ?? $default;
+        });
+        Functions\when('update_option')->alias(function ($name, $value) use (&$store) {
+            $store[$name] = $value;
+            return true;
+        });
+
+        for ($i = 0; $i < \IWC_Logger::REDIRECT_MISS_LIMIT + 5; $i++) {
+            \IWC_Logger::log_miss("https://example.test/img-$i.jpg");
+        }
+
+        $misses = \IWC_Logger::get_redirect_misses(\IWC_Logger::REDIRECT_MISS_LIMIT + 5);
+
+        $this->assertCount(\IWC_Logger::REDIRECT_MISS_LIMIT, $misses);
+        // Newest first: the last URL logged is the most recent miss.
+        $lastIndex = \IWC_Logger::REDIRECT_MISS_LIMIT + 4;
+        $this->assertSame("https://example.test/img-$lastIndex.jpg", $misses[0]['url']);
     }
 
     private function seedLogRow(array $overrides = []): int {

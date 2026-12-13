@@ -3,7 +3,7 @@
  * Plugin Name:       Image WebP Converter
  * Plugin URI:        https://tools.belchamber.us/image-webp-converter
  * Description:       Automatically converts newly uploaded JPG/JPEG/PNG images to WEBP to cut file size and speed up your site, and can safely convert your existing Media Library too. Zero config required.
- * Version:           1.7.0
+ * Version:           1.7.1
  * Requires PHP:      7.4
  * Author:            Aaron Belchamber
  * Author URI:        https://belchamber.us
@@ -16,10 +16,11 @@ if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly.
 }
 
-define('IWC_VERSION', '1.7.0');
+define('IWC_VERSION', '1.7.1');
 define('IWC_OPTION_QUALITY', 'iwc_quality');
 define('IWC_OPTION_ENABLED', 'iwc_enabled');
 define('IWC_OPTION_MODE', 'iwc_mode');
+define('IWC_OPTION_REDIRECT_MAP', 'iwc_redirect_map');
 define('IWC_PLUGIN_FILE', __FILE__);
 
 require_once plugin_dir_path(__FILE__) . 'src/convert-images-to-webp.php';
@@ -29,6 +30,7 @@ require_once plugin_dir_path(__FILE__) . 'src/class-iwc-lock.php';
 require_once plugin_dir_path(__FILE__) . 'src/class-iwc-db.php';
 require_once plugin_dir_path(__FILE__) . 'src/class-iwc-logger.php';
 require_once plugin_dir_path(__FILE__) . 'src/class-iwc-bulk-converter.php';
+require_once plugin_dir_path(__FILE__) . 'src/class-iwc-redirect.php';
 require_once plugin_dir_path(__FILE__) . 'src/class-iwc-ajax.php';
 require_once plugin_dir_path(__FILE__) . 'src/class-iwc-admin.php';
 
@@ -38,6 +40,7 @@ add_action('admin_init', ['IWC_DB', 'maybe_upgrade']);
 IWC_Admin::init();
 IWC_Ajax::register();
 IWC_Sidecar::register();
+IWC_Redirect::register();
 
 // The browser bulk converter is bounded by what an admin-ajax request can
 // survive; on a large library WP-CLI is the tool that actually finishes.

@@ -250,4 +250,48 @@ final class SidecarModeTest extends TestCase {
         $this->assertSame(\IWC_Sidecar::MODE_REPLACE, \IWC_Sidecar::mode());
         $this->assertFalse(\IWC_Sidecar::is_active());
     }
+
+    public function test_duplicate_identical_img_tags_are_handled_correctly_without_strpos_collision(): void {
+        $source = $this->seedJpeg();
+        \IWC_Sidecar::generate($source, 82);
+
+        $img_tag = '<img src="' . $this->url('2024/05/photo.jpg') . '" alt="duplicate" />';
+        $html = '<div class="first"><picture><source srcset="custom.webp">' . $img_tag . '</picture></div>'
+            . '<div class="second">' . $img_tag . '</div>';
+
+        $out = \IWC_Sidecar::offer_webp_in_html($html);
+
+        // The first picture element should remain untouched.
+        $this->assertStringContainsString('<picture><source srcset="custom.webp">' . $img_tag . '</picture>', $out);
+        // The second standalone img should be wrapped in its own picture element.
+        $this->assertStringContainsString('<div class="second"><picture><source srcset="' . esc_attr($this->url('2024/05/photo.jpg.webp')) . '" type="image/webp">' . $img_tag . '</picture></div>', $out);
+        $this->assertSame(2, substr_count($out, '<picture>'));
+    }
+
+    public function test_img_with_query_string_finds_sidecar_and_preserves_query(): void {
+        $source = $this->seedJpeg();
+        \IWC_Sidecar::generate($source, 82);
+
+        $html = '<img src="' . $this->url('2024/05/photo.jpg?v=1.2.3&token=abc#view') . '" alt="versioned" />';
+        $out = \IWC_Sidecar::offer_webp_in_html($html);
+
+        $this->assertStringContainsString('<picture>', $out);
+        $this->assertStringContainsString('photo.jpg.webp?v=1.2.3&amp;token=abc#view', $out);
+        $this->assertStringContainsString('type="image/webp"', $out);
+    }
+
+    public function test_sidecar_for_preserves_query_strings_and_fragments(): void {
+        $this->assertSame(
+            'https://example.test/image.jpg.webp?ver=2',
+            \IWC_Sidecar::sidecar_for('https://example.test/image.jpg?ver=2')
+        );
+        $this->assertSame(
+            'https://example.test/image.png.webp?ver=3.1#hero',
+            \IWC_Sidecar::sidecar_for('https://example.test/image.png?ver=3.1#hero')
+        );
+        $this->assertSame(
+            '/var/www/uploads/photo.jpg.webp',
+            \IWC_Sidecar::sidecar_for('/var/www/uploads/photo.jpg')
+        );
+    }
 }

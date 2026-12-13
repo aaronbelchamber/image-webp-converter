@@ -25,6 +25,9 @@ function iwc_uninstall_site(): void {
     delete_option('iwc_quality');
     delete_option('iwc_enabled');
     delete_option('iwc_db_version');
+    delete_option('iwc_mode');
+    delete_option('iwc_redirect_map');
+    delete_option('iwc_redirect_misses');
 
     $wpdb->delete($wpdb->postmeta, ['meta_key' => '_iwc_converted']);
     $wpdb->delete($wpdb->postmeta, ['meta_key' => '_iwc_backup_path']);
